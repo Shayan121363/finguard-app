@@ -1,0 +1,47 @@
+-- FinGuard Simulated Seed Data (seed.sql)
+-- Note: Replace :USER_ID with an actual UUID from auth.users when seeding a live Supabase project.
+-- In-app demo mode also mirrors this dataset locally when Supabase env vars are not configured.
+
+-- Example:
+-- DO $$
+-- DECLARE
+--   demo_uid UUID := '00000000-0000-0000-0000-000000000001';
+--   b_id UUID := gen_random_uuid();
+--   t_flagged_id UUID := gen_random_uuid();
+-- BEGIN
+--   INSERT INTO public.budgets (id, user_id, month, total_limit)
+--   VALUES (b_id, demo_uid, to_char(NOW(), 'YYYY-MM'), 3200.00);
+--
+--   INSERT INTO public.budget_categories (budget_id, user_id, category, limit_amount) VALUES
+--     (b_id, demo_uid, 'Food & Dining', 600.00),
+--     (b_id, demo_uid, 'Shopping', 500.00),
+--     (b_id, demo_uid, 'Transport', 300.00),
+--     (b_id, demo_uid, 'Utilities', 400.00),
+--     (b_id, demo_uid, 'Entertainment', 250.00);
+--
+--   INSERT INTO public.transactions (id, user_id, type, amount, category, merchant, description, transaction_date, is_flagged) VALUES
+--     (gen_random_uuid(), demo_uid, 'income', 5200.00, 'Salary', 'TechCorp Payroll', 'Monthly salary deposit', NOW() - INTERVAL '12 days', false),
+--     (gen_random_uuid(), demo_uid, 'income', 650.00, 'Freelance', 'Upwork Client', 'UI audit project', NOW() - INTERVAL '6 days', false),
+--     (gen_random_uuid(), demo_uid, 'expense', 142.50, 'Food & Dining', 'Whole Foods Market', 'Weekly groceries', NOW() - INTERVAL '5 days', false),
+--     (gen_random_uuid(), demo_uid, 'expense', 85.00, 'Utilities', 'City Power & Light', 'Electricity bill', NOW() - INTERVAL '4 days', false),
+--     (t_flagged_id, demo_uid, 'expense', 1890.00, 'Electronics', 'LuxElectro Online', 'Unusually large electronics purchase', NOW() - INTERVAL '1 day', true);
+--
+--   INSERT INTO public.fraud_alerts (user_id, transaction_id, risk_level, rule_triggered, reason, recommended_action, status)
+--   VALUES (
+--     demo_uid,
+--     t_flagged_id,
+--     'high',
+--     'LARGE_AMOUNT_SPIKE',
+--     'Transaction of $1,890.00 is 4.8x higher than your average expense ($393.00).',
+--     'Verify if you authorized LuxElectro Online. If unrecognized, mark as suspicious and freeze card in your bank app.',
+--     'open'
+--   );
+--
+--   INSERT INTO public.savings_goals (user_id, title, target_amount, current_amount, target_date, category, status) VALUES
+--     (demo_uid, 'Emergency Fund', 10000.00, 6450.00, (CURRENT_DATE + INTERVAL '180 days')::date, 'Safety Net', 'active'),
+--     (demo_uid, 'MacBook Pro Upgrade', 2400.00, 1450.00, (CURRENT_DATE + INTERVAL '90 days')::date, 'Tech', 'active');
+--
+--   INSERT INTO public.notifications (user_id, type, title, message, is_read, reference_id) VALUES
+--     (demo_uid, 'fraud', 'High-Risk Anomaly Detected', 'LuxElectro Online ($1,890.00) flagged by rule LARGE_AMOUNT_SPIKE.', false, t_flagged_id),
+--     (demo_uid, 'budget', 'Shopping Budget at 84%', 'You have spent $420 of your $500 Shopping budget this month.', false, b_id);
+-- END $$;
