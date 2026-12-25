@@ -216,7 +216,7 @@ export default function TransactionsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topControls: { padding: 16, paddingBottom: 8, gap: 10 },
+  topControls: { padding: 16, paddingBottom: 8, gap: 10, width: '100%', maxWidth: 760, alignSelf: 'center' },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
-  list: { padding: 16, paddingTop: 6, paddingBottom: 90 },
+  list: { padding: 16, paddingTop: 6, paddingBottom: 90, width: '100%', maxWidth: 760, alignSelf: 'center' },
   txCard: { marginBottom: 10 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

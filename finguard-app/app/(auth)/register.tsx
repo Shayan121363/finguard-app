@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
 import { InputField } from '../../src/components/InputField';
+import { ResponsiveContainer } from '../../src/components/ResponsiveContainer';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import { registerSchema } from '../../src/types/models';
@@ -40,6 +41,7 @@ export default function RegisterScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ResponsiveContainer maxWidth={460}>
         <Text style={[styles.title, { color: theme.colors.textPrimary }]}>Create Account</Text>
         <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
           Start tracking finances with built-in anomaly protection
@@ -130,6 +132,7 @@ export default function RegisterScreen() {
             <Text style={{ color: theme.colors.primary, fontWeight: '700' }}>Sign In</Text>
           </Link>
         </View>
+        </ResponsiveContainer>
       </ScrollView>
     </SafeAreaView>
   );

@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
 import { InputField } from '../../src/components/InputField';
+import { ResponsiveContainer } from '../../src/components/ResponsiveContainer';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import { loginSchema } from '../../src/types/models';
@@ -45,6 +46,7 @@ export default function LoginScreen() {
         style={styles.flex}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <ResponsiveContainer maxWidth={460}>
           <View style={styles.header}>
             <View style={[styles.logoBadge, { backgroundColor: theme.colors.primarySoft }]}>
               <Shield size={30} color={theme.colors.primary} />
@@ -138,6 +140,7 @@ export default function LoginScreen() {
               </Text>
             </Link>
           </View>
+          </ResponsiveContainer>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

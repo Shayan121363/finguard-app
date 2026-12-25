@@ -321,7 +321,7 @@ export default function HomeDashboardScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 32 },
+  scroll: { padding: 16, paddingBottom: 32, width: '100%', maxWidth: 760, alignSelf: 'center' },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -357,8 +357,10 @@ const styles = StyleSheet.create({
   balanceCard: { marginBottom: 14 },
   balanceTop: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: 10,
     marginBottom: 16,
   },
   cardLabel: { fontSize: 12, fontWeight: '600' },
@@ -372,8 +374,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   healthText: { fontSize: 11, fontWeight: '700' },
-  metricsRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  metricItem: { flex: 1 },
+  metricsRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 },
+  metricItem: { flex: 1, minWidth: 92 },
   metricLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metricLabel: { fontSize: 11, fontWeight: '600' },
   metricValue: { fontSize: 15, fontWeight: '700', marginTop: 4 },

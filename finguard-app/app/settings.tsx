@@ -128,7 +128,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { padding: 16, paddingBottom: 32, width: '100%', maxWidth: 760, alignSelf: 'center' },
   card: { marginBottom: 14 },
   sectionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 10 },
   switchRow: {
