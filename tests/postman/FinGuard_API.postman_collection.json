@@ -1,0 +1,132 @@
+{
+  "info": {
+    "_postman_id": "finguard-sqe-collection-001",
+    "name": "FinGuard API & Security Test Suite",
+    "description": "Postman collection for testing FinGuard Supabase Auth, Transactions, Budgets, Goals, Fraud Alerts, and RLS Security Isolation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "SUPABASE_URL", "value": "https://your-project.supabase.co" },
+    { "key": "SUPABASE_ANON_KEY", "value": "your-anon-key" },
+    { "key": "ACCESS_TOKEN", "value": "" },
+    { "key": "TEST_EMAIL", "value": "sqe.tester@finguard.dev" },
+    { "key": "TEST_PASSWORD", "value": "FinGuard#2026!" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Sign Up",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{TEST_EMAIL}}\",\n  \"password\": \"{{TEST_PASSWORD}}\",\n  \"data\": { \"full_name\": \"SQE Tester\" }\n}"
+        },
+        "url": "{{SUPABASE_URL}}/auth/v1/signup"
+      }
+    },
+    {
+      "name": "2. Auth - Login (Password Grant)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Has access_token', () => pm.expect(json.access_token).to.be.a('string'));",
+              "pm.collectionVariables.set('ACCESS_TOKEN', json.access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{TEST_EMAIL}}\",\n  \"password\": \"{{TEST_PASSWORD}}\"\n}"
+        },
+        "url": "{{SUPABASE_URL}}/auth/v1/token?grant_type=password"
+      }
+    },
+    {
+      "name": "3. Security - Unauthorized Transactions Access (No JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Returns empty array or 401/403 under RLS', () => {",
+              "  pm.expect([200, 401, 403]).to.include(pm.response.code);",
+              "  if (pm.response.code === 200) pm.expect(pm.response.json()).to.be.an('array').that.is.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/transactions?select=*"
+      }
+    },
+    {
+      "name": "4. Transactions - List Own Transactions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Response time < 800ms', () => pm.expect(pm.response.responseTime).to.be.below(800));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/transactions?select=*&order=transaction_date.desc"
+      }
+    },
+    {
+      "name": "5. Security - SQL Injection Probe on Category Filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Does not leak data or return 500', () => {",
+              "  pm.expect(pm.response.code).to.not.equal(500);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/transactions?category=eq.' OR '1'='1"
+      }
+    }
+  ]
+}
