@@ -1,0 +1,33 @@
+# Dependencies & Expo
+**/node_modules/
+**/.expo/
+**/dist/
+**/web-build/
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Environment & Secrets (NEVER commit)
+**/.env
+**/.env*.local
+
+# Native / Signing
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Java / Maven / IntelliJ (Automation)
+automation/target/
+**/.idea/
+*.iml
+
+# Unit test build artifacts
+tests/unit/.build/
+**/__pycache__/
+
+# OS
+.DS_Store
+Thumbs.db
