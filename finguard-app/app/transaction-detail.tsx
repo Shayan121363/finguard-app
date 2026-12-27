@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../src/components/Button';
 import { Card } from '../src/components/Card';
+import { ResponsiveContainer, useResponsive } from '../src/components/ResponsiveContainer';
 import { StateView } from '../src/components/StateView';
 import { useAuth } from '../src/context/AuthContext';
 import { useFinance } from '../src/context/FinanceContext';
@@ -15,6 +16,7 @@ export default function TransactionDetailScreen() {
   const { transactions, deleteTransaction } = useFinance();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
 
   const tx = transactions.find((t) => t.id === id);
   const currency = profile?.currency || 'USD';
@@ -47,7 +49,11 @@ export default function TransactionDetailScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
+    >
+      <ResponsiveContainer maxWidth={560}>
       <Card elevated>
         <Text style={[styles.merchant, { color: theme.colors.textPrimary }]}>{tx.merchant}</Text>
         <Text
@@ -94,12 +100,14 @@ export default function TransactionDetailScreen() {
           />
         </View>
       </Card>
-    </View>
+      </ResponsiveContainer>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
+  container: { flex: 1 },
+  content: { paddingTop: 16, paddingBottom: 32 },
   merchant: { fontSize: 20, fontWeight: '800' },
   amount: { fontSize: 30, fontWeight: '800', marginTop: 6, marginBottom: 16 },
   metaGroup: { gap: 8, marginBottom: 20 },

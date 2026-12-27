@@ -4,6 +4,7 @@ import { Alert, ScrollView, StyleSheet } from 'react-native';
 import { Button } from '../src/components/Button';
 import { Card } from '../src/components/Card';
 import { InputField } from '../src/components/InputField';
+import { ResponsiveContainer, useResponsive } from '../src/components/ResponsiveContainer';
 import { EXPENSE_CATEGORIES } from '../src/constants/categories';
 import { useFinance } from '../src/context/FinanceContext';
 import { useTheme } from '../src/context/ThemeContext';
@@ -12,6 +13,7 @@ export default function BudgetFormScreen() {
   const { theme } = useTheme();
   const { budget, saveBudget } = useFinance();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
 
   const [totalLimit, setTotalLimit] = useState(
     budget ? String(budget.total_limit) : '3000'
@@ -42,8 +44,9 @@ export default function BudgetFormScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
     >
+      <ResponsiveContainer maxWidth={560}>
       <Card>
         <InputField
           testID="budget-total-input"
@@ -65,11 +68,12 @@ export default function BudgetFormScreen() {
 
         <Button testID="budget-save-btn" title="Save Monthly Budget" onPress={handleSave} />
       </Card>
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { paddingTop: 16, paddingBottom: 32 },
 });

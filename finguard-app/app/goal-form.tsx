@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Button } from '../src/components/Button';
 import { Card } from '../src/components/Card';
 import { InputField } from '../src/components/InputField';
+import { ResponsiveContainer, useResponsive } from '../src/components/ResponsiveContainer';
 import { useFinance } from '../src/context/FinanceContext';
 import { useTheme } from '../src/context/ThemeContext';
 import { goalSchema } from '../src/types/models';
@@ -17,6 +18,7 @@ export default function GoalFormScreen() {
   const { theme } = useTheme();
   const { addGoal } = useFinance();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
 
   const {
     control,
@@ -40,8 +42,9 @@ export default function GoalFormScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
     >
+      <ResponsiveContainer maxWidth={560}>
       <Card>
         <Controller
           control={control}
@@ -87,11 +90,12 @@ export default function GoalFormScreen() {
         />
         <Button testID="goal-save-btn" title="Create Savings Goal" onPress={handleSubmit(onSubmit)} />
       </Card>
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { paddingTop: 16, paddingBottom: 32 },
 });

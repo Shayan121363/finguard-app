@@ -4,6 +4,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../src/components/Button';
 import { Card } from '../src/components/Card';
+import { ResponsiveContainer, useResponsive } from '../src/components/ResponsiveContainer';
 import { StateView } from '../src/components/StateView';
 import { useAuth } from '../src/context/AuthContext';
 import { useFinance } from '../src/context/FinanceContext';
@@ -17,6 +18,7 @@ export default function FraudDetailScreen() {
   const { fraudAlerts, transactions, updateAlertStatus } = useFinance();
   const { alertId } = useLocalSearchParams<{ alertId: string }>();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
 
   const alert = fraudAlerts.find((a) => a.id === alertId);
   const tx = alert ? transactions.find((t) => t.id === alert.transaction_id) : undefined;
@@ -33,12 +35,13 @@ export default function FraudDetailScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
     >
+      <ResponsiveContainer maxWidth={600}>
       <Card elevated>
         <View style={styles.header}>
           <ShieldAlert size={28} color={theme.colors.danger} />
-          <View>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[styles.risk, { color: theme.colors.danger }]}>
               {alert.risk_level.toUpperCase()} RISK • {alert.status.toUpperCase()}
             </Text>
@@ -97,13 +100,14 @@ export default function FraudDetailScreen() {
           {FRAUD_DISCLAIMER}
         </Text>
       </Card>
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { paddingTop: 16, paddingBottom: 32 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
   risk: { fontSize: 12, fontWeight: '800' },
   rule: { fontSize: 17, fontWeight: '800', marginTop: 2 },

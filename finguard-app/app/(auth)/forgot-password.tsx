@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
 import { InputField } from '../../src/components/InputField';
+import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
 
@@ -12,6 +13,7 @@ export default function ForgotPasswordScreen() {
   const { theme } = useTheme();
   const { resetPassword } = useAuth();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +31,8 @@ export default function ForgotPasswordScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
-      <View style={styles.container}>
+      <View style={[styles.container, { paddingHorizontal: horizontalPadding }]}>
+        <ResponsiveContainer maxWidth={460}>
         <Text style={[styles.title, { color: theme.colors.textPrimary }]}>Reset Password</Text>
         <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
           Enter your account email to receive reset instructions.
@@ -65,6 +68,7 @@ export default function ForgotPasswordScreen() {
             </View>
           )}
         </Card>
+        </ResponsiveContainer>
       </View>
     </SafeAreaView>
   );
@@ -72,7 +76,7 @@ export default function ForgotPasswordScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  container: { flex: 1, justifyContent: 'center', padding: 20 },
+  container: { flex: 1, justifyContent: 'center', paddingVertical: 20 },
   title: { fontSize: 24, fontWeight: '800', marginBottom: 6 },
   subtitle: { fontSize: 14, marginBottom: 20 },
   successText: { fontSize: 14, fontWeight: '600', marginBottom: 16, lineHeight: 20 },

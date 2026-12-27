@@ -4,6 +4,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
+import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
 
@@ -11,6 +12,7 @@ export default function ProfileScreen() {
   const { theme } = useTheme();
   const { profile, isDemoMode, signOut } = useAuth();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
 
   const items = [
     {
@@ -39,8 +41,9 @@ export default function ProfileScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
     >
+      <ResponsiveContainer>
       <Card elevated style={styles.profileCard}>
         <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
           <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
@@ -76,7 +79,7 @@ export default function ProfileScreen() {
                 <View style={[styles.iconWrap, { backgroundColor: theme.colors.primarySoft }]}>
                   <Icon size={20} color={theme.colors.primary} />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.menuTitle, { color: theme.colors.textPrimary }]}>
                     {item.title}
                   </Text>
@@ -97,13 +100,14 @@ export default function ProfileScreen() {
         onPress={signOut}
         style={{ marginTop: 12 }}
       />
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { paddingTop: 16, paddingBottom: 32 },
   profileCard: { alignItems: 'center', marginBottom: 16 },
   avatar: {
     width: 68,

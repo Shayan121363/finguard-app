@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
+import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { StateView } from '../../src/components/StateView';
 import { useFinance } from '../../src/context/FinanceContext';
 import { useTheme } from '../../src/context/ThemeContext';
@@ -14,6 +15,7 @@ export default function InsightsScreen() {
   const { theme } = useTheme();
   const { transactions, budget, fraudAlerts } = useFinance();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
 
   const openAlerts = useMemo(
     () => fraudAlerts.filter((a) => a.status === 'open'),
@@ -28,8 +30,9 @@ export default function InsightsScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
     >
+      <ResponsiveContainer>
       {/* AI Financial Insights */}
       <View style={styles.sectionHeader}>
         <Sparkles size={18} color={theme.colors.primary} />
@@ -135,23 +138,26 @@ export default function InsightsScreen() {
         onPress={() => router.push('/reports')}
         style={{ marginTop: 8 }}
       />
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { paddingTop: 16, paddingBottom: 32 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
-  sectionTitle: { fontSize: 16, fontWeight: '800' },
+  sectionTitle: { fontSize: 16, fontWeight: '800', flex: 1, flexShrink: 1 },
   card: { marginBottom: 10 },
   insightHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 6,
   },
-  insightTitle: { fontSize: 15, fontWeight: '700', flex: 1 },
+  insightTitle: { fontSize: 15, fontWeight: '700', flex: 1, minWidth: 150 },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   insightMsg: { fontSize: 13, lineHeight: 19 },
   ruleText: { fontSize: 13, fontWeight: '700', marginBottom: 4 },

@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { Card } from '../../src/components/Card';
+import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { StateView } from '../../src/components/StateView';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../../src/constants/categories';
 import { useAuth } from '../../src/context/AuthContext';
@@ -23,6 +24,7 @@ export default function TransactionsScreen() {
   const { profile } = useAuth();
   const { transactions, loading } = useFinance();
   const router = useRouter();
+  const { width, horizontalPadding, contentMaxWidth } = useResponsive();
 
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -62,7 +64,7 @@ export default function TransactionsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Search Bar */}
-      <View style={styles.topControls}>
+      <ResponsiveContainer style={[styles.topControls, { paddingHorizontal: horizontalPadding }]}>
         <View
           style={[
             styles.searchBox,
@@ -137,12 +139,15 @@ export default function TransactionsScreen() {
             </Pressable>
           ))}
         </ScrollView>
-      </View>
+      </ResponsiveContainer>
 
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[
+          styles.list,
+          { paddingHorizontal: horizontalPadding, maxWidth: contentMaxWidth },
+        ]}
         ListEmptyComponent={
           loading ? (
             <StateView type="loading" title="Loading transactions..." />
@@ -168,9 +173,12 @@ export default function TransactionsScreen() {
           >
             <Card style={styles.txCard}>
               <View style={styles.row}>
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
                   <View style={styles.titleRow}>
-                    <Text style={[styles.merchant, { color: theme.colors.textPrimary }]}>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.merchant, { color: theme.colors.textPrimary }]}
+                    >
                       {item.merchant}
                     </Text>
                     {item.is_flagged && (
@@ -181,7 +189,10 @@ export default function TransactionsScreen() {
                       </View>
                     )}
                   </View>
-                  <Text style={[styles.meta, { color: theme.colors.textSecondary }]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.meta, { color: theme.colors.textSecondary }]}
+                  >
                     {item.category} • {formatShortDate(item.transaction_date)}
                   </Text>
                 </View>
@@ -206,7 +217,13 @@ export default function TransactionsScreen() {
       <Pressable
         testID="tx-fab-add"
         onPress={() => router.push('/transaction-form')}
-        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+        style={[
+          styles.fab,
+          {
+            backgroundColor: theme.colors.primary,
+            right: width > contentMaxWidth ? (width - contentMaxWidth) / 2 + 20 : 20,
+          },
+        ]}
       >
         <Plus size={24} color={theme.colors.primaryText} />
       </Pressable>
@@ -216,7 +233,7 @@ export default function TransactionsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topControls: { padding: 16, paddingBottom: 8, gap: 10, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  topControls: { paddingTop: 14, paddingBottom: 8, gap: 10 },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -226,8 +243,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 44,
   },
-  searchInput: { flex: 1, fontSize: 14 },
-  dateRow: { flexDirection: 'row', gap: 8 },
+  searchInput: { flex: 1, minWidth: 0, fontSize: 14 },
+  dateRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   catRow: { gap: 8, paddingVertical: 2 },
   chip: {
     paddingHorizontal: 12,
@@ -235,17 +252,16 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
-  list: { padding: 16, paddingTop: 6, paddingBottom: 90, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  list: { paddingTop: 6, paddingBottom: 96, width: '100%', alignSelf: 'center' },
   txCard: { marginBottom: 10 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  merchant: { fontSize: 15, fontWeight: '700' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  merchant: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
   flag: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   meta: { fontSize: 12, marginTop: 3 },
-  amount: { fontSize: 15, fontWeight: '800' },
+  amount: { fontSize: 15, fontWeight: '800', flexShrink: 0 },
   fab: {
     position: 'absolute',
-    right: 20,
     bottom: 20,
     width: 56,
     height: 56,

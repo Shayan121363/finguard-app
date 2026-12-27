@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
+import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { StateView } from '../../src/components/StateView';
 import { useAuth } from '../../src/context/AuthContext';
 import { useFinance } from '../../src/context/FinanceContext';
@@ -15,6 +16,7 @@ export default function BudgetsScreen() {
   const { profile } = useAuth();
   const { budget, transactions, goals, contributeToGoal } = useFinance();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
   const [contribAmounts, setContribAmounts] = useState<Record<string, string>>({});
 
   const currency = profile?.currency || 'USD';
@@ -36,8 +38,9 @@ export default function BudgetsScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
     >
+      <ResponsiveContainer>
       {/* Monthly Budget Summary */}
       <View style={styles.sectionHeader}>
         <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
@@ -203,6 +206,7 @@ export default function BudgetsScreen() {
                   />
                   <Button
                     title="Contribute"
+                    size="sm"
                     onPress={() => {
                       const amt = Number(contribAmounts[goal.id]);
                       if (amt > 0) {
@@ -210,7 +214,7 @@ export default function BudgetsScreen() {
                         setContribAmounts((prev) => ({ ...prev, [goal.id]: '' }));
                       }
                     }}
-                    style={{ minHeight: 40, paddingHorizontal: 14 }}
+                    style={{ flexShrink: 0 }}
                   />
                 </View>
               )}
@@ -218,31 +222,41 @@ export default function BudgetsScreen() {
           );
         })
       )}
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { paddingTop: 16, paddingBottom: 32 },
   sectionHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 10,
   },
   sectionTitle: { fontSize: 16, fontWeight: '800' },
   card: { marginBottom: 12 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowBetween: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 6,
+  },
   label: { fontSize: 13, fontWeight: '600' },
   boldVal: { fontSize: 14, fontWeight: '800' },
   track: { height: 8, borderRadius: 4, overflow: 'hidden', marginTop: 8 },
   fill: { height: '100%', borderRadius: 4 },
   remaining: { fontSize: 12, marginTop: 6 },
-  goalTitle: { fontSize: 15, fontWeight: '700' },
-  contribRow: { flexDirection: 'row', gap: 10, marginTop: 12, alignItems: 'center' },
+  goalTitle: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
+  contribRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12, alignItems: 'center' },
   contribInput: {
     flex: 1,
+    minWidth: 110,
     height: 40,
     borderWidth: 1,
     borderRadius: 10,

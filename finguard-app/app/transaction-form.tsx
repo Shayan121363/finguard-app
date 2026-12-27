@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Button } from '../src/components/Button';
 import { Card } from '../src/components/Card';
 import { InputField } from '../src/components/InputField';
+import { ResponsiveContainer, useResponsive } from '../src/components/ResponsiveContainer';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../src/constants/categories';
 import { useFinance } from '../src/context/FinanceContext';
 import { useTheme } from '../src/context/ThemeContext';
@@ -18,6 +19,7 @@ export default function TransactionFormScreen() {
   const { theme } = useTheme();
   const { transactions, addTransaction, updateTransaction } = useFinance();
   const router = useRouter();
+  const { horizontalPadding } = useResponsive();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const existing = transactions.find((t) => t.id === id);
 
@@ -86,9 +88,10 @@ export default function TransactionFormScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
       keyboardShouldPersistTaps="handled"
     >
+      <ResponsiveContainer maxWidth={560}>
       <Card>
         {/* Type Toggle */}
         <Text style={[styles.label, { color: theme.colors.textSecondary }]}>Transaction Type</Text>
@@ -212,18 +215,20 @@ export default function TransactionFormScreen() {
           onPress={handleSubmit(onSubmit)}
         />
       </Card>
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { paddingTop: 16, paddingBottom: 32 },
   label: { fontSize: 13, fontWeight: '600', marginBottom: 8 },
-  toggleRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
+  toggleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
   toggleBtn: {
     flex: 1,
-    height: 44,
+    minWidth: 110,
+    minHeight: 44,
     borderRadius: 12,
     borderWidth: 1,
     justifyContent: 'center',

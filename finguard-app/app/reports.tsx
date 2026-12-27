@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../src/components/Button';
 import { Card } from '../src/components/Card';
 import { IncomeExpenseBarChart } from '../src/components/Charts';
+import { ResponsiveContainer, useResponsive } from '../src/components/ResponsiveContainer';
 import { useAuth } from '../src/context/AuthContext';
 import { useFinance } from '../src/context/FinanceContext';
 import { useTheme } from '../src/context/ThemeContext';
@@ -17,6 +18,7 @@ export default function ReportsScreen() {
   const { theme } = useTheme();
   const { profile } = useAuth();
   const { transactions, budget, fraudAlerts } = useFinance();
+  const { horizontalPadding } = useResponsive();
   const [exporting, setExporting] = useState(false);
 
   const currency = profile?.currency || 'USD';
@@ -79,8 +81,9 @@ export default function ReportsScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
     >
+      <ResponsiveContainer>
       <Card style={styles.card}>
         <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
           Weekly Income vs. Spending
@@ -94,8 +97,10 @@ export default function ReportsScreen() {
         </Text>
         {categoryTotals.map(([cat, amt]) => (
           <View key={cat} style={styles.catRow}>
-            <Text style={{ color: theme.colors.textSecondary, fontSize: 13 }}>{cat}</Text>
-            <Text style={{ color: theme.colors.textPrimary, fontWeight: '700', fontSize: 13 }}>
+            <Text style={{ color: theme.colors.textSecondary, fontSize: 13, flex: 1, paddingRight: 8 }}>
+              {cat}
+            </Text>
+            <Text style={{ color: theme.colors.textPrimary, fontWeight: '700', fontSize: 13, flexShrink: 0 }}>
               {formatCurrency(amt, currency)}
             </Text>
           </View>
@@ -120,13 +125,14 @@ export default function ReportsScreen() {
           />
         </View>
       </Card>
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32 },
+  content: { paddingTop: 16, paddingBottom: 32 },
   card: { marginBottom: 14 },
   title: { fontSize: 16, fontWeight: '800', marginBottom: 10 },
   catRow: {

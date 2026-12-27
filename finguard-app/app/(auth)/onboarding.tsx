@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/Button';
+import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
 
@@ -33,6 +34,7 @@ export default function OnboardingScreen() {
   const { completeOnboarding } = useAuth();
   const router = useRouter();
   const [step, setStep] = useState(0);
+  const { isSmallPhone, horizontalPadding } = useResponsive();
 
   const current = SLIDES[step];
   const Icon = current.icon;
@@ -47,13 +49,16 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background, paddingHorizontal: horizontalPadding }]}>
+      <ResponsiveContainer maxWidth={520} style={styles.inner}>
       <View style={styles.content}>
         <View style={[styles.iconBox, { backgroundColor: theme.colors.primarySoft }]}>
           <Icon size={48} color={theme.colors.primary} />
         </View>
         <Text style={[styles.brand, { color: theme.colors.primary }]}>FINGUARD</Text>
-        <Text style={[styles.title, { color: theme.colors.textPrimary }]}>{current.title}</Text>
+        <Text style={[styles.title, { color: theme.colors.textPrimary, fontSize: isSmallPhone ? 22 : 26 }]}>
+          {current.title}
+        </Text>
         <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
           {current.subtitle}
         </Text>
@@ -91,12 +96,14 @@ export default function OnboardingScreen() {
           }}
         />
       </View>
+      </ResponsiveContainer>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: 'space-between' },
+  container: { flex: 1, paddingVertical: 24 },
+  inner: { flex: 1, justifyContent: 'space-between' },
   content: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   iconBox: {
     width: 96,

@@ -33,7 +33,12 @@ export function IncomeExpenseBarChart({ data }: { data: BarPair[] }) {
           <Text style={[styles.legendText, { color: theme.colors.textSecondary }]}>Expenses</Text>
         </View>
       </View>
-      <Svg width="100%" height={chartHeight + 28} viewBox={`0 0 ${svgWidth} ${chartHeight + 28}`}>
+      <Svg
+        width="100%"
+        height={chartHeight + 28}
+        viewBox={`0 0 ${svgWidth} ${chartHeight + 28}`}
+        preserveAspectRatio="xMidYMid meet"
+      >
         {data.map((item, idx) => {
           const xBase = 18 + idx * groupWidth;
           const incH = Math.max((item.income / maxVal) * (chartHeight - 16), 4);

@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 're
 import { Button } from '../src/components/Button';
 import { Card } from '../src/components/Card';
 import { InputField } from '../src/components/InputField';
+import { ResponsiveContainer, useResponsive } from '../src/components/ResponsiveContainer';
 import { CURRENCIES, type CurrencyCode } from '../src/constants/categories';
 import { useAuth } from '../src/context/AuthContext';
 import { useTheme } from '../src/context/ThemeContext';
@@ -10,6 +11,7 @@ import { useTheme } from '../src/context/ThemeContext';
 export default function SettingsScreen() {
   const { theme, mode, toggleTheme } = useTheme();
   const { profile, updateProfile, signOut } = useAuth();
+  const { horizontalPadding } = useResponsive();
   const [name, setName] = useState(profile?.full_name || '');
 
   const handleSaveName = async () => {
@@ -24,8 +26,9 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingHorizontal: horizontalPadding }]}
     >
+      <ResponsiveContainer>
       <Card style={styles.card}>
         <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>Profile</Text>
         <InputField label="Full Name" value={name} onChangeText={setName} />
@@ -35,7 +38,7 @@ export default function SettingsScreen() {
       <Card style={styles.card}>
         <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>Appearance</Text>
         <View style={styles.switchRow}>
-          <Text style={{ color: theme.colors.textPrimary, fontSize: 14, fontWeight: '600' }}>
+          <Text style={[styles.switchLabel, { color: theme.colors.textPrimary }]}>
             Dark Navy Mode
           </Text>
           <Switch
@@ -88,7 +91,7 @@ export default function SettingsScreen() {
           Privacy & Notifications
         </Text>
         <View style={styles.switchRow}>
-          <Text style={{ color: theme.colors.textPrimary, fontSize: 14, fontWeight: '600' }}>
+          <Text style={[styles.switchLabel, { color: theme.colors.textPrimary }]}>
             Hide Dashboard Balances
           </Text>
           <Switch
@@ -98,7 +101,7 @@ export default function SettingsScreen() {
           />
         </View>
         <View style={styles.switchRow}>
-          <Text style={{ color: theme.colors.textPrimary, fontSize: 14, fontWeight: '600' }}>
+          <Text style={[styles.switchLabel, { color: theme.colors.textPrimary }]}>
             Fraud & Budget Alerts
           </Text>
           <Switch
@@ -122,21 +125,24 @@ export default function SettingsScreen() {
       </Card>
 
       <Button testID="settings-logout-btn" title="Sign Out" variant="danger" onPress={signOut} />
+      </ResponsiveContainer>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 32, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  content: { paddingTop: 16, paddingBottom: 32 },
   card: { marginBottom: 14 },
   sectionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 10 },
   switchRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 12,
     paddingVertical: 6,
   },
+  switchLabel: { flex: 1, fontSize: 14, fontWeight: '600' },
   currencyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   currChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
 });

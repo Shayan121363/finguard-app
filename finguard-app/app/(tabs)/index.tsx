@@ -20,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
 import { IncomeExpenseBarChart } from '../../src/components/Charts';
+import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { StateView } from '../../src/components/StateView';
 import { useAuth } from '../../src/context/AuthContext';
 import { useFinance } from '../../src/context/FinanceContext';
@@ -33,6 +34,7 @@ export default function HomeDashboardScreen() {
   const { transactions, budget, fraudAlerts, notifications, loading, error, refreshAll } =
     useFinance();
   const router = useRouter();
+  const { isSmallPhone, horizontalPadding } = useResponsive();
 
   const currency = profile?.currency || 'USD';
   const hidden = profile?.privacy_hide_balances || false;
@@ -87,18 +89,25 @@ export default function HomeDashboardScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.safe, { backgroundColor: theme.colors.background }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingHorizontal: horizontalPadding }]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refreshAll} />}
       >
+        <ResponsiveContainer>
         {/* Top Greeting Header */}
         <View style={styles.headerRow}>
-          <View>
+          <View style={styles.headerGreeting}>
             <Text style={[styles.greeting, { color: theme.colors.textSecondary }]}>
               Welcome back,
             </Text>
-            <Text style={[styles.userName, { color: theme.colors.textPrimary }]}>
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.userName,
+                { color: theme.colors.textPrimary, fontSize: isSmallPhone ? 18 : 20 },
+              ]}
+            >
               {profile?.full_name || 'FinGuard User'}
             </Text>
           </View>
@@ -129,13 +138,18 @@ export default function HomeDashboardScreen() {
         {/* Total Balance & Health Score Card */}
         <Card elevated style={styles.balanceCard}>
           <View style={styles.balanceTop}>
-            <View>
+            <View style={{ flexShrink: 1, minWidth: 140 }}>
               <Text style={[styles.cardLabel, { color: theme.colors.textSecondary }]}>
                 Total Balance
               </Text>
               <Text
                 testID="home-total-balance"
-                style={[styles.balanceValue, { color: theme.colors.textPrimary }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[
+                  styles.balanceValue,
+                  { color: theme.colors.textPrimary, fontSize: isSmallPhone ? 24 : 28 },
+                ]}
               >
                 {formatCurrency(summary.totalBalance, currency, hidden)}
               </Text>
@@ -270,9 +284,12 @@ export default function HomeDashboardScreen() {
             >
               <Card style={styles.txCard}>
                 <View style={styles.txRow}>
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
                     <View style={styles.txTitleRow}>
-                      <Text style={[styles.txMerchant, { color: theme.colors.textPrimary }]}>
+                      <Text
+                        numberOfLines={1}
+                        style={[styles.txMerchant, { color: theme.colors.textPrimary }]}
+                      >
                         {tx.merchant}
                       </Text>
                       {tx.is_flagged && (
@@ -285,7 +302,10 @@ export default function HomeDashboardScreen() {
                         </View>
                       )}
                     </View>
-                    <Text style={[styles.txMeta, { color: theme.colors.textSecondary }]}>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.txMeta, { color: theme.colors.textSecondary }]}
+                    >
                       {tx.category} • {formatShortDate(tx.transaction_date)}
                     </Text>
                   </View>
@@ -314,6 +334,7 @@ export default function HomeDashboardScreen() {
           onPress={() => router.push('/reports')}
           style={{ marginTop: 8 }}
         />
+        </ResponsiveContainer>
       </ScrollView>
     </SafeAreaView>
   );
@@ -321,16 +342,18 @@ export default function HomeDashboardScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scroll: { padding: 16, paddingBottom: 32, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  scroll: { paddingTop: 16, paddingBottom: 32 },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 12,
     marginBottom: 16,
   },
+  headerGreeting: { flex: 1, minWidth: 0 },
   greeting: { fontSize: 13, fontWeight: '500' },
   userName: { fontSize: 20, fontWeight: '800' },
-  headerActions: { flexDirection: 'row', gap: 10 },
+  headerActions: { flexDirection: 'row', gap: 10, flexShrink: 0 },
   iconBtn: {
     width: 42,
     height: 42,
@@ -391,10 +414,10 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 8 },
   txCard: { marginBottom: 10 },
-  txRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  txTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  txMerchant: { fontSize: 15, fontWeight: '700' },
+  txRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  txTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  txMerchant: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
   flagBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   txMeta: { fontSize: 12, marginTop: 3 },
-  txAmount: { fontSize: 15, fontWeight: '800' },
+  txAmount: { fontSize: 15, fontWeight: '800', flexShrink: 0 },
 });
