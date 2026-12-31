@@ -18,8 +18,8 @@ export default function TabsLayout() {
   const { isSmallPhone, isTablet, isDesktop } = useResponsive();
 
   const isWide = isTablet || isDesktop;
-  const bottomInset = Math.max(insets.bottom, Platform.OS === 'web' ? 8 : 6);
-  const tabBarHeight = (isWide ? 56 : 54) + bottomInset;
+  const bottomInset = Math.max(insets.bottom, Platform.OS === 'web' ? 10 : 8);
+  const tabBarHeight = (isWide ? 58 : 66) + bottomInset;
 
   return (
     <Tabs
@@ -37,21 +37,22 @@ export default function TabsLayout() {
           borderTopWidth: 1,
           height: tabBarHeight,
           paddingBottom: bottomInset,
-          paddingTop: 6,
+          paddingTop: 8,
           paddingHorizontal: isSmallPhone ? 2 : isWide ? 24 : 6,
         },
         tabBarItemStyle: {
           minWidth: 0,
           paddingHorizontal: isSmallPhone ? 0 : 4,
-          justifyContent: 'center',
-          alignItems: 'center',
+          paddingVertical: 2,
         },
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarLabelStyle: {
           fontSize: isSmallPhone ? 10 : isWide ? 13 : 11,
+          lineHeight: isSmallPhone ? 13 : 15,
           fontWeight: '600',
           marginTop: isWide ? 0 : 2,
+          marginBottom: 2,
           marginLeft: isWide ? 6 : 0,
         },
       }}

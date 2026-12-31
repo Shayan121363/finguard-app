@@ -39,13 +39,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const seen = await AsyncStorage.getItem(ONBOARDING_KEY);
         if (mounted && seen === 'true') setHasSeenOnboarding(true);
 
+        let hasSupabaseSession = false;
         if (isSupabaseConfigured && supabase) {
           const { data } = await supabase.auth.getSession();
           if (data.session?.user && mounted) {
+            hasSupabaseSession = true;
             setUser({ id: data.session.user.id, email: data.session.user.email || '' });
             await loadSupabaseProfile(data.session.user.id, data.session.user.email || '');
           }
-        } else {
+        }
+        if (!hasSupabaseSession) {
           const demoActive = await AsyncStorage.getItem(DEMO_SESSION_KEY);
           if (demoActive === 'true' && mounted) {
             const savedProfile = await AsyncStorage.getItem('finguard_demo_profile');
@@ -105,11 +108,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signIn = async (email: string, password: string): Promise<{ error?: string }> => {
+    if (email.trim().toLowerCase() === DEMO_PROFILE.email && password === 'Demo#2026') {
+      await enterDemoMode();
+      return {};
+    }
     if (!isSupabaseConfigured || !supabase) {
-      if (email.toLowerCase() === DEMO_PROFILE.email && password === 'Demo#2026') {
-        await enterDemoMode();
-        return {};
-      }
       return {
         error:
           'Invalid credentials. In offline Demo Mode, use demo@finguard.app / Demo#2026 or tap "Continue in Demo Mode".',
