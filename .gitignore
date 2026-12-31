@@ -1,6 +1,7 @@
 # Dependencies & Expo
 **/node_modules/
 **/.expo/
+**/.netlify/
 **/dist/
 **/web-build/
 npm-debug.*

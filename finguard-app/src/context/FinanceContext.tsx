@@ -6,7 +6,7 @@ import {
   createDemoNotifications,
   createDemoTransactions,
 } from '../services/demoData';
-import { evaluateTransactionForAnomalies } from '../services/fraudEngine';
+import { evaluateTransactionViaBackend } from '../services/backendApi';
 import { isSupabaseConfigured, supabase } from '../services/supabase';
 import type {
   AlertStatus,
@@ -125,7 +125,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       created_at: new Date().toISOString(),
     };
 
-    const evaluation = evaluateTransactionForAnomalies(candidate, transactions);
+    const evaluation = await evaluateTransactionViaBackend(candidate, transactions);
     candidate.is_flagged = evaluation.isFlagged;
 
     if (isSupabaseConfigured && supabase && !isDemoMode) {

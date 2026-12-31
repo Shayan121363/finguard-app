@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { AlertTriangle, CheckCircle2, Info, Sparkles } from 'lucide-react-native';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
@@ -8,6 +8,7 @@ import { ResponsiveContainer, useResponsive } from '../../src/components/Respons
 import { StateView } from '../../src/components/StateView';
 import { useFinance } from '../../src/context/FinanceContext';
 import { useTheme } from '../../src/context/ThemeContext';
+import { fetchInsightsViaBackend, isBackendApiConfigured } from '../../src/services/backendApi';
 import { FRAUD_DISCLAIMER } from '../../src/services/fraudEngine';
 import { generateLocalInsights } from '../../src/services/insightsEngine';
 
@@ -22,10 +23,25 @@ export default function InsightsScreen() {
     [fraudAlerts]
   );
 
-  const insights = useMemo(
+  const localInsights = useMemo(
     () => generateLocalInsights(transactions, budget, openAlerts),
     [transactions, budget, openAlerts]
   );
+  const [insights, setInsights] = useState(localInsights);
+
+  useEffect(() => {
+    setInsights(localInsights);
+    if (!isBackendApiConfigured) return;
+    let active = true;
+    fetchInsightsViaBackend(transactions, budget, openAlerts).then((res) => {
+      if (active && Array.isArray(res.insights)) {
+        setInsights(res.insights);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [localInsights, transactions, budget, openAlerts]);
 
   return (
     <ScrollView
