@@ -1,14 +1,15 @@
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
+import type { CurrencyCode } from '../constants/categories';
 import type { Transaction } from '../types/models';
 import { formatCurrency, formatShortDate } from '../utils/formatters';
-import type { CurrencyCode } from '../constants/categories';
 
 export async function exportTransactionsToCSV(
   transactions: Transaction[],
   currency: CurrencyCode
-): Promise<void> {
+): Promise<string> {
   const header = 'Date,Type,Merchant,Category,Amount,Flagged,Notes\n';
   const rows = transactions
     .map((t) => {
@@ -19,7 +20,22 @@ export async function exportTransactionsToCSV(
     .join('\n');
 
   const csvContent = header + rows;
-  const file = new File(Paths.cache, `FinGuard_Report_${Date.now()}.csv`);
+  const filename = `FinGuard_Transactions_${new Date().toISOString().slice(0, 10)}.csv`;
+
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return `Downloaded ${filename} (${transactions.length} transactions)`;
+  }
+
+  const file = new File(Paths.cache, filename);
   file.write(csvContent);
 
   if (await Sharing.isAvailableAsync()) {
@@ -28,6 +44,7 @@ export async function exportTransactionsToCSV(
       dialogTitle: `Export FinGuard Transactions (${currency})`,
     });
   }
+  return `Exported ${filename}`;
 }
 
 export async function exportFinancialSummaryToPDF(
@@ -39,7 +56,7 @@ export async function exportFinancialSummaryToPDF(
     healthScore: number;
   },
   currency: CurrencyCode
-): Promise<void> {
+): Promise<string> {
   const rowsHtml = transactions
     .slice(0, 40)
     .map(
@@ -59,12 +76,13 @@ export async function exportFinancialSummaryToPDF(
   const html = `
     <html>
       <head>
+        <title>FinGuard Financial Report</title>
         <style>
           body { font-family: Helvetica, Arial, sans-serif; padding: 24px; color: #0F172A; }
           h1 { color: #0A1120; margin-bottom: 4px; }
           .subtitle { color: #64748B; font-size: 12px; margin-bottom: 20px; }
-          .cards { display: flex; gap: 12px; margin-bottom: 24px; }
-          .card { flex: 1; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; }
+          .cards { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+          .card { flex: 1; min-width: 140px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; }
           .label { font-size: 11px; color: #64748B; }
           .val { font-size: 18px; font-weight: bold; margin-top: 4px; }
           table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -91,6 +109,20 @@ export async function exportFinancialSummaryToPDF(
     </html>
   `;
 
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const printWin = window.open('', '_blank', 'width=900,height=700');
+    if (printWin) {
+      printWin.document.open();
+      printWin.document.write(html);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => printWin.print(), 300);
+      return 'Opened printable PDF report window';
+    }
+    await Print.printAsync({ html });
+    return 'Opened print dialog';
+  }
+
   const { uri } = await Print.printToFileAsync({ html });
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(uri, {
@@ -98,4 +130,5 @@ export async function exportFinancialSummaryToPDF(
       dialogTitle: 'Share FinGuard PDF Report',
     });
   }
+  return 'PDF report exported';
 }

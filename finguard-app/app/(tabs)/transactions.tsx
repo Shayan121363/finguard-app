@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { Card } from '../../src/components/Card';
+import { CategoryBadge } from '../../src/components/CategoryBadge';
 import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { StateView } from '../../src/components/StateView';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../../src/constants/categories';
@@ -173,7 +174,8 @@ export default function TransactionsScreen() {
           >
             <Card style={styles.txCard}>
               <View style={styles.row}>
-                <View style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+                <CategoryBadge category={item.category} size={40} />
+                <View style={{ flex: 1, minWidth: 0, paddingRight: 8 }}>
                   <View style={styles.titleRow}>
                     <Text
                       numberOfLines={1}
@@ -254,7 +256,7 @@ const styles = StyleSheet.create({
   },
   list: { paddingTop: 6, paddingBottom: 96, width: '100%', alignSelf: 'center' },
   txCard: { marginBottom: 10 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   merchant: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
   flag: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },

@@ -5,6 +5,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  View,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
@@ -15,6 +16,7 @@ interface ButtonProps {
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
   size?: 'sm' | 'md';
+  icon?: React.ReactNode;
   loading?: boolean;
   disabled?: boolean;
   testID?: string;
@@ -27,6 +29,7 @@ export function Button({
   onPress,
   variant = 'primary',
   size = 'md',
+  icon,
   loading = false,
   disabled = false,
   testID,
@@ -77,16 +80,19 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={textColor} size="small" />
       ) : (
-        <Text
-          style={[
-            styles.text,
-            isSmall && styles.textSm,
-            { color: textColor },
-            textStyle,
-          ]}
-        >
-          {title}
-        </Text>
+        <View style={styles.contentRow}>
+          {icon ? <View style={styles.iconSlot}>{icon}</View> : null}
+          <Text
+            style={[
+              styles.text,
+              isSmall && styles.textSm,
+              { color: textColor },
+              textStyle,
+            ]}
+          >
+            {title}
+          </Text>
+        </View>
       )}
     </Pressable>
   );
@@ -108,6 +114,16 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 12,
     paddingVertical: 8,
+  },
+  contentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    flexShrink: 1,
+  },
+  iconSlot: {
+    flexShrink: 0,
   },
   text: {
     fontSize: 15,

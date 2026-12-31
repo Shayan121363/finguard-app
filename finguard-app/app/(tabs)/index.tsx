@@ -4,8 +4,11 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Bell,
+  FileSpreadsheet,
+  PieChart,
   Plus,
-  ShieldCheck,
+  Sparkles,
+  TrendingUp,
 } from 'lucide-react-native';
 import React, { useMemo } from 'react';
 import {
@@ -19,7 +22,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
-import { IncomeExpenseBarChart } from '../../src/components/Charts';
+import { CategoryBadge } from '../../src/components/CategoryBadge';
+import { HealthScoreRing, IncomeExpenseBarChart } from '../../src/components/Charts';
 import { ResponsiveContainer, useResponsive } from '../../src/components/ResponsiveContainer';
 import { StateView } from '../../src/components/StateView';
 import { useAuth } from '../../src/context/AuthContext';
@@ -135,10 +139,10 @@ export default function HomeDashboardScreen() {
           </View>
         </View>
 
-        {/* Total Balance & Health Score Card */}
-        <Card elevated style={styles.balanceCard}>
+        {/* Total Balance & Health Score Hero Card */}
+        <Card variant="hero" style={styles.balanceCard}>
           <View style={styles.balanceTop}>
-            <View style={{ flexShrink: 1, minWidth: 140 }}>
+            <View style={{ flex: 1, minWidth: 160 }}>
               <Text style={[styles.cardLabel, { color: theme.colors.textSecondary }]}>
                 Total Balance
               </Text>
@@ -148,61 +152,130 @@ export default function HomeDashboardScreen() {
                 adjustsFontSizeToFit
                 style={[
                   styles.balanceValue,
-                  { color: theme.colors.textPrimary, fontSize: isSmallPhone ? 24 : 28 },
+                  { color: theme.colors.textPrimary, fontSize: isSmallPhone ? 26 : 32 },
                 ]}
               >
                 {formatCurrency(summary.totalBalance, currency, hidden)}
               </Text>
-            </View>
-            <View style={[styles.healthPill, { backgroundColor: theme.colors.primarySoft }]}>
-              <ShieldCheck size={15} color={theme.colors.primary} />
-              <Text style={[styles.healthText, { color: theme.colors.primary }]}>
-                Score {summary.healthScore}/100 ({summary.healthLabel})
+              <Text style={[styles.savingsHint, { color: theme.colors.primary }]}>
+                Savings Rate: {summary.savingsRate.toFixed(1)}% this month
               </Text>
             </View>
+            <HealthScoreRing
+              score={summary.healthScore}
+              label={summary.healthLabel}
+              size={isSmallPhone ? 58 : 66}
+            />
           </View>
 
-          <View style={styles.metricsRow}>
-            <View style={styles.metricItem}>
+          <View style={[styles.metricsRow, { borderTopColor: theme.colors.border }]}>
+            <View style={[styles.metricItem, { backgroundColor: theme.colors.inputBg }]}>
               <View style={styles.metricLabelRow}>
                 <ArrowDownLeft size={14} color={theme.colors.primary} />
                 <Text style={[styles.metricLabel, { color: theme.colors.textSecondary }]}>
-                  Income (Mo)
+                  Income
                 </Text>
               </View>
               <Text
                 testID="home-monthly-income"
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 style={[styles.metricValue, { color: theme.colors.primary }]}
               >
                 {formatCurrency(summary.monthlyIncome, currency, hidden)}
               </Text>
             </View>
 
-            <View style={styles.metricItem}>
+            <View style={[styles.metricItem, { backgroundColor: theme.colors.inputBg }]}>
               <View style={styles.metricLabelRow}>
                 <ArrowUpRight size={14} color={theme.colors.danger} />
                 <Text style={[styles.metricLabel, { color: theme.colors.textSecondary }]}>
-                  Expenses (Mo)
+                  Expenses
                 </Text>
               </View>
               <Text
                 testID="home-monthly-expenses"
+                numberOfLines={1}
+                adjustsFontSizeToFit
                 style={[styles.metricValue, { color: theme.colors.danger }]}
               >
                 {formatCurrency(summary.monthlyExpenses, currency, hidden)}
               </Text>
             </View>
 
-            <View style={styles.metricItem}>
-              <Text style={[styles.metricLabel, { color: theme.colors.textSecondary }]}>
-                Net Savings
-              </Text>
-              <Text style={[styles.metricValue, { color: theme.colors.textPrimary }]}>
+            <View style={[styles.metricItem, { backgroundColor: theme.colors.inputBg }]}>
+              <View style={styles.metricLabelRow}>
+                <TrendingUp size={14} color={theme.colors.info} />
+                <Text style={[styles.metricLabel, { color: theme.colors.textSecondary }]}>
+                  Net
+                </Text>
+              </View>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[styles.metricValue, { color: theme.colors.textPrimary }]}
+              >
                 {formatCurrency(summary.monthlySavings, currency, hidden)}
               </Text>
             </View>
           </View>
         </Card>
+
+        {/* Quick Actions Bar */}
+        <View style={styles.quickGrid}>
+          {[
+            {
+              label: 'Add Entry',
+              icon: Plus,
+              color: theme.colors.primary,
+              onPress: () => router.push('/transaction-form'),
+            },
+            {
+              label: 'AI Insights',
+              icon: Sparkles,
+              color: theme.colors.info,
+              onPress: () => router.push('/(tabs)/insights'),
+            },
+            {
+              label: 'Budgets',
+              icon: PieChart,
+              color: theme.colors.warning,
+              onPress: () => router.push('/(tabs)/budgets'),
+            },
+            {
+              label: 'Reports',
+              icon: FileSpreadsheet,
+              color: '#A855F7',
+              onPress: () => router.push('/reports'),
+            },
+          ].map((qa) => {
+            const Icon = qa.icon;
+            return (
+              <Pressable
+                key={qa.label}
+                onPress={qa.onPress}
+                style={({ pressed }) => [
+                  styles.quickTile,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
+                    opacity: pressed ? 0.8 : 1,
+                  },
+                ]}
+              >
+                <View style={[styles.quickIconWell, { backgroundColor: `${qa.color}1E` }]}>
+                  <Icon size={18} color={qa.color} />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.quickLabel, { color: theme.colors.textPrimary }]}
+                >
+                  {qa.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
         {/* Suspicious Transaction Alert Banner */}
         {openAlerts.length > 0 && (
@@ -284,7 +357,8 @@ export default function HomeDashboardScreen() {
             >
               <Card style={styles.txCard}>
                 <View style={styles.txRow}>
-                  <View style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+                  <CategoryBadge category={tx.category} size={40} />
+                  <View style={{ flex: 1, minWidth: 0, paddingRight: 8 }}>
                     <View style={styles.txTitleRow}>
                       <Text
                         numberOfLines={1}
@@ -331,6 +405,7 @@ export default function HomeDashboardScreen() {
           testID="home-reports-btn"
           title="View Full Reports & Export CSV / PDF"
           variant="secondary"
+          icon={<FileSpreadsheet size={16} color={theme.colors.textPrimary} />}
           onPress={() => router.push('/reports')}
           style={{ marginTop: 8 }}
         />
@@ -382,26 +457,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 16,
+  },
+  cardLabel: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
+  balanceValue: { fontSize: 32, fontWeight: '800', marginTop: 4 },
+  savingsHint: { fontSize: 12, fontWeight: '700', marginTop: 4 },
+  metricsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingTop: 14,
+    borderTopWidth: 1,
+  },
+  metricItem: {
+    flex: 1,
+    minWidth: 88,
+    padding: 10,
+    borderRadius: 12,
+  },
+  metricLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metricLabel: { fontSize: 11, fontWeight: '600' },
+  metricValue: { fontSize: 15, fontWeight: '800', marginTop: 4 },
+  quickGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 10,
     marginBottom: 16,
   },
-  cardLabel: { fontSize: 12, fontWeight: '600' },
-  balanceValue: { fontSize: 28, fontWeight: '800', marginTop: 4 },
-  healthPill: {
-    flexDirection: 'row',
+  quickTile: {
+    flex: 1,
+    minWidth: 72,
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
+    gap: 8,
   },
-  healthText: { fontSize: 11, fontWeight: '700' },
-  metricsRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 },
-  metricItem: { flex: 1, minWidth: 92 },
-  metricLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metricLabel: { fontSize: 11, fontWeight: '600' },
-  metricValue: { fontSize: 15, fontWeight: '700', marginTop: 4 },
+  quickIconWell: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  quickLabel: { fontSize: 12, fontWeight: '700' },
   alertBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
   alertTitle: { fontSize: 14, fontWeight: '800' },
   alertDesc: { fontSize: 12, marginTop: 2 },
@@ -414,7 +517,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 8 },
   txCard: { marginBottom: 10 },
-  txRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  txRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   txTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   txMerchant: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
   flagBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
