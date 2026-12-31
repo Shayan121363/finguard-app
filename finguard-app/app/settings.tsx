@@ -5,11 +5,12 @@ import { Card } from '../src/components/Card';
 import { InputField } from '../src/components/InputField';
 import { ResponsiveContainer, useResponsive } from '../src/components/ResponsiveContainer';
 import { CURRENCIES, type CurrencyCode } from '../src/constants/categories';
+import { THEME_PRESET_OPTIONS } from '../src/constants/theme';
 import { useAuth } from '../src/context/AuthContext';
 import { useTheme } from '../src/context/ThemeContext';
 
 export default function SettingsScreen() {
-  const { theme, mode, toggleTheme } = useTheme();
+  const { theme, mode, preset, toggleTheme, setPreset } = useTheme();
   const { profile, updateProfile, signOut } = useAuth();
   const { horizontalPadding } = useResponsive();
   const [name, setName] = useState(profile?.full_name || '');
@@ -39,7 +40,7 @@ export default function SettingsScreen() {
         <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>Appearance</Text>
         <View style={styles.switchRow}>
           <Text style={[styles.switchLabel, { color: theme.colors.textPrimary }]}>
-            Dark Navy Mode
+            Dark Mode
           </Text>
           <Switch
             testID="settings-theme-switch"
@@ -49,6 +50,47 @@ export default function SettingsScreen() {
               updateProfile({ theme_preference: mode === 'dark' ? 'light' : 'dark' });
             }}
           />
+        </View>
+        <Text style={[styles.presetHeading, { color: theme.colors.textSecondary }]}>
+          Theme Palette
+        </Text>
+        <View style={styles.currencyRow}>
+          {THEME_PRESET_OPTIONS.map((opt) => {
+            const active = preset === opt.id;
+            return (
+              <Pressable
+                key={opt.id}
+                testID={`theme-preset-${opt.id}`}
+                onPress={() => {
+                  setPreset(opt.id);
+                  updateProfile({ theme_preference: opt.id === 'light' ? 'light' : 'dark' });
+                }}
+                style={[
+                  styles.presetChip,
+                  {
+                    backgroundColor: active ? theme.colors.primarySoft : theme.colors.inputBg,
+                    borderColor: active ? theme.colors.primary : theme.colors.border,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.swatch,
+                    { backgroundColor: opt.swatch, borderColor: theme.colors.border },
+                  ]}
+                />
+                <Text
+                  style={{
+                    color: active ? theme.colors.primary : theme.colors.textPrimary,
+                    fontWeight: '700',
+                    fontSize: 12,
+                  }}
+                >
+                  {opt.label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       </Card>
 
@@ -145,4 +187,20 @@ const styles = StyleSheet.create({
   switchLabel: { flex: 1, fontSize: 14, fontWeight: '600' },
   currencyRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   currChip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, borderWidth: 1 },
+  presetHeading: { fontSize: 12, fontWeight: '700', marginTop: 10, marginBottom: 8 },
+  presetChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  swatch: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 1,
+  },
 });

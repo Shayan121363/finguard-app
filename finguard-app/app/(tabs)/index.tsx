@@ -5,9 +5,11 @@ import {
   ArrowUpRight,
   Bell,
   FileSpreadsheet,
+  Moon,
   PieChart,
   Plus,
   Sparkles,
+  Sun,
   TrendingUp,
 } from 'lucide-react-native';
 import React, { useMemo } from 'react';
@@ -33,9 +35,9 @@ import { computeFinancialSummary } from '../../src/services/insightsEngine';
 import { formatCurrency, formatShortDate } from '../../src/utils/formatters';
 
 export default function HomeDashboardScreen() {
-  const { theme } = useTheme();
+  const { theme, mode, toggleTheme } = useTheme();
   const { profile } = useAuth();
-  const { transactions, budget, fraudAlerts, notifications, loading, error, refreshAll } =
+  const { transactions, budget, goals, fraudAlerts, notifications, loading, error, refreshAll } =
     useFinance();
   const router = useRouter();
   const { isSmallPhone, horizontalPadding } = useResponsive();
@@ -55,6 +57,12 @@ export default function HomeDashboardScreen() {
     () => computeFinancialSummary(transactions, budget, openAlerts),
     [transactions, budget, openAlerts]
   );
+
+  const totalInGoals = useMemo(
+    () => goals.reduce((sum, g) => sum + g.current_amount, 0),
+    [goals]
+  );
+  const availableBalance = summary.totalBalance - totalInGoals;
 
   const chartData = useMemo(() => {
     const map: Record<string, { income: number; expense: number }> = {};
@@ -117,6 +125,20 @@ export default function HomeDashboardScreen() {
           </View>
           <View style={styles.headerActions}>
             <Pressable
+              testID="home-theme-toggle-btn"
+              onPress={toggleTheme}
+              style={[
+                styles.iconBtn,
+                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+              ]}
+            >
+              {mode === 'dark' ? (
+                <Sun size={19} color={theme.colors.warning} />
+              ) : (
+                <Moon size={19} color={theme.colors.textPrimary} />
+              )}
+            </Pressable>
+            <Pressable
               testID="home-notifications-btn"
               onPress={() => router.push('/notifications')}
               style={[
@@ -160,6 +182,12 @@ export default function HomeDashboardScreen() {
               <Text style={[styles.savingsHint, { color: theme.colors.primary }]}>
                 Savings Rate: {summary.savingsRate.toFixed(1)}% this month
               </Text>
+              {totalInGoals > 0 && (
+                <Text style={[styles.availableHint, { color: theme.colors.textSecondary }]}>
+                  Available: {formatCurrency(availableBalance, currency, hidden)} • In Goals:{' '}
+                  {formatCurrency(totalInGoals, currency, hidden)}
+                </Text>
+              )}
             </View>
             <HealthScoreRing
               score={summary.healthScore}
@@ -464,6 +492,7 @@ const styles = StyleSheet.create({
   cardLabel: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.6 },
   balanceValue: { fontSize: 32, fontWeight: '800', marginTop: 4 },
   savingsHint: { fontSize: 12, fontWeight: '700', marginTop: 4 },
+  availableHint: { fontSize: 12, fontWeight: '600', marginTop: 3 },
   metricsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

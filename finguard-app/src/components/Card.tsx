@@ -20,7 +20,7 @@ export function Card({
   const backgroundColor =
     resolvedVariant === 'hero'
       ? theme.mode === 'dark'
-        ? '#122240'
+        ? theme.colors.surfaceElevated
         : '#FFFFFF'
       : resolvedVariant === 'elevated'
         ? theme.colors.surfaceElevated

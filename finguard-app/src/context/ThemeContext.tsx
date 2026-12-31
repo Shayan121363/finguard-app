@@ -1,52 +1,74 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { DarkTheme, LightTheme, type AppTheme, type ThemeMode } from '../constants/theme';
+import {
+  ObsidianTheme,
+  THEMES,
+  type AppTheme,
+  type ThemeMode,
+  type ThemePreset,
+} from '../constants/theme';
 
 interface ThemeContextValue {
   theme: AppTheme;
   mode: ThemeMode;
+  preset: ThemePreset;
   toggleTheme: () => void;
   setMode: (mode: ThemeMode) => void;
+  setPreset: (preset: ThemePreset) => void;
 }
 
-const THEME_STORAGE_KEY = 'finguard_theme_mode';
+const THEME_STORAGE_KEY = 'finguard_theme_preset';
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: DarkTheme,
+  theme: ObsidianTheme,
   mode: 'dark',
+  preset: 'obsidian',
   toggleTheme: () => {},
   setMode: () => {},
+  setPreset: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setModeState] = useState<ThemeMode>('dark');
+  const [preset, setPresetState] = useState<ThemePreset>('obsidian');
+  const [lastDarkPreset, setLastDarkPreset] = useState<ThemePreset>('obsidian');
 
   useEffect(() => {
     AsyncStorage.getItem(THEME_STORAGE_KEY)
       .then((saved) => {
-        if (saved === 'light' || saved === 'dark') {
-          setModeState(saved);
+        if (saved && saved in THEMES) {
+          const p = saved as ThemePreset;
+          setPresetState(p);
+          if (p !== 'light') setLastDarkPreset(p);
         }
       })
       .catch(() => {});
   }, []);
 
-  const setMode = (next: ThemeMode) => {
-    setModeState(next);
+  const setPreset = (next: ThemePreset) => {
+    setPresetState(next);
+    if (next !== 'light') setLastDarkPreset(next);
     AsyncStorage.setItem(THEME_STORAGE_KEY, next).catch(() => {});
   };
 
+  const setMode = (next: ThemeMode) => {
+    setPreset(next === 'light' ? 'light' : lastDarkPreset);
+  };
+
+  const theme = THEMES[preset] || ObsidianTheme;
+
   const toggleTheme = () => {
-    setMode(mode === 'dark' ? 'light' : 'dark');
+    setMode(theme.mode === 'dark' ? 'light' : 'dark');
   };
 
   return (
     <ThemeContext.Provider
       value={{
-        theme: mode === 'dark' ? DarkTheme : LightTheme,
-        mode,
+        theme,
+        mode: theme.mode,
+        preset,
         toggleTheme,
         setMode,
+        setPreset,
       }}
     >
       {children}
